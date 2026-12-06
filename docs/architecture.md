@@ -35,8 +35,9 @@ hand.
 | Shape | What runs | Where |
 |---|---|---|
 | Local demo | `compose.yaml` + Vite dev server | one laptop |
-| Cloud demo | same stack behind Caddy on one VM; web pages on GitHub Pages | `infra/cloud/` |
-| AWS target (planned) | API Gateway, Step Functions, Lambdas, IoT Core, Bedrock, data stores | `infra/` CDK, not built yet |
+| AWS demo | the same stack on one EC2 host; web pages on GitHub Pages | `infra/aws/` |
+| Oracle demo | the same stack on one free VM; web pages on GitHub Pages | `infra/cloud/` |
+| AWS native target (planned) | API Gateway, Step Functions, Lambdas, IoT Core, Bedrock, data stores | `infra/` CDK, not built yet |
 
 The local stack keeps the same topics and payloads as the AWS target. Services stand in for managed ones: Mosquitto
 for IoT Core, `local-api` for API Gateway + Step Functions, `health-monitor` for a SageMaker endpoint.

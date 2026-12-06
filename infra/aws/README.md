@@ -80,6 +80,20 @@ tofu destroy
 EC2 `t3.medium` 24/7 is about $30/month plus ~$2.40 for 30 GB gp3; stop the instance when not demoing. Bedrock is
 covered by your credits. The Always Free tier does not cover a 24/7 `t3.medium`.
 
+## Native target (later)
+
+This module is the lift-and-shift step. When the serverless stack is built, the mapping is:
+
+| Today on the host | Native AWS | Code work |
+|---|---|---|
+| Mosquitto | IoT Core | Browser auth: SigV4 via Cognito, or API Gateway WebSocket |
+| `local-api` | API Gateway + Step Functions | DynamoDB store, `sos-flow` state machine |
+| `sos-triage`, `mission-planner`, `dispatch-agent` | Lambda | already Python handlers; package and deploy |
+| `telemetry-ingest`, `maintenance-assistant`, `report-writer` | Lambda + Bedrock KB | not implemented yet |
+| SITL, gateway, fleet, health | ECS Fargate | already containerised; VPC task networking |
+| Health model | Lambda container (or SageMaker) | package `model.joblib` |
+| GitHub Pages | unchanged | stays outside AWS by design |
+
 ## Limits
 
 - One shared operator password; no per-user accounts. Replace with IoT Core + Cognito when the native stack exists.
