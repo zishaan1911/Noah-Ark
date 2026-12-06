@@ -38,9 +38,16 @@ services:
 
   sos-api:
     # Local SOS API for Ark SOS (stands in for API Gateway + sos-flow).
+    # Bedrock is optional: set these in .env (with AWS credentials) or triage uses the keyword rules.
     build: backend/local-api
     ports: ["8080:8080"]
     volumes: [".:/repo"]
+    environment:
+      BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-}
+      AWS_REGION: ${AWS_REGION:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
     depends_on: [broker]
     restart: unless-stopped
 

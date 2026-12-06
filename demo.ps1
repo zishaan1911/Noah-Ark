@@ -14,7 +14,7 @@ function Invoke-Checked {
   if ($LASTEXITCODE -ne 0) { throw "Failed: $($args -join ' ')" }
 }
 
-if ((Test-Command docker) -and (docker compose version 2>$null)) {
+if ((Test-Command docker) -and (docker info 2>$null) -and (docker compose version 2>$null)) {
   $Engine = 'docker'; $Compose = @('docker', 'compose'); $Relabel = ''
 } elseif ((Test-Command podman) -and (Test-Command podman-compose)) {
   # :Z relabels the bind mount for SELinux inside the Podman machine.
