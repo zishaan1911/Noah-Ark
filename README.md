@@ -12,6 +12,10 @@ It builds the simulator image and trains the predictive-maintenance model on the
 starts the local stack, then opens Ark Command at <http://localhost:5173> in the browser. Ctrl+C stops everything.
 Needs Docker (with compose) or Podman + `podman-compose`, Node 22 and a browser.
 
+SOS triage uses the keyword rules unless Bedrock is configured. To use Bedrock, put `BEDROCK_MODEL_ID`,
+`AWS_REGION` and AWS credentials in a root `.env`; `compose.yaml` passes them to `sos-api`. The demo works offline
+without it.
+
 | Local service | Stands in for |
 |---|---|
 | `broker` (Mosquitto) | AWS IoT Core: every part talks through MQTT topics such as `ark/ARK-006/telemetry` |
@@ -36,7 +40,7 @@ Try it:
 | **Ark** | The amphibious delivery drone (hardware + edge AI) | `hardware/`, `edge/`, `simulation/` |
 | **Ark Brain** | AWS + Bedrock AI layer: triage, planning, dispatch, forecasting | `backend/`, `ml/`, `infra/` |
 | **Ark Command** | Operator dashboard | `apps/operator-dashboard/` |
-| **Ark Care** | Maintainer dashboard | `apps/maintainer-dashboard/` |
+| **Ark Care** | Maintainer dashboard (planned, not built) | `apps/maintainer-dashboard/` |
 | **Ark SOS** | Mobile app for people seeking help | `apps/sos-mobile/` |
 
 Autonomous delivery drone that **flies in rain**, **lands on water**, and **offloads tasks to AWS**.
@@ -52,9 +56,9 @@ Hackathon theme: GovTech & Social Impact (AWS x GDEX). Target award: **Best Logi
 |---|---|
 | `docs/` | Pitch, architecture, use cases, AI integration, diagrams |
 | `hardware/` | Electronics design (schematics, PCB, BOM) and mechanical notes |
-| `edge/` | Onboard companion-computer code: perception, offload manager, flight-controller bridge |
+| `edge/` | Onboard companion-computer code: the flight-controller bridge (perception and offload manager are planned) |
 | `simulation/` | PX4/ArduPilot SITL + Gazebo worlds (jungle, flood, rain), missions, scripts |
-| `ml/` | Model training: water-landing classifier, sensor fusion, predictive maintenance, flood demand forecast |
+| `ml/` | Model training: predictive maintenance (water-landing, sensor fusion and flood forecast are planned) |
 | `backend/` | AWS Lambda functions (Bedrock-powered triage, planning, dispatch agent, reports) + knowledge base |
 | `apps/` | Operator dashboard, maintainer dashboard, SOS mobile app |
 | `infra/` | AWS CDK infrastructure as code |
