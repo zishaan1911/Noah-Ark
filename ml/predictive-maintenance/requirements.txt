@@ -1,5 +1,5 @@
 # generate.py: the standard library plus numpy (via ark_sim); train.py / evaluate.py: scikit-learn, pandas
 numpy>=2.0
-scikit-learn>=1.5
+scikit-learn==1.9.0  # keep in step with backend/functions/health-monitor (joblib pickles are version-bound)
 pandas>=2.2
 joblib>=1.4
