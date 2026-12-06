@@ -1,0 +1,39 @@
+#!/bin/bash
+set -euo pipefail # no -x: the operator password and DuckDNS token would land in the log
+exec > >(tee -a /var/log/noah-ark-setup.log) 2>&1
+
+OPERATOR_PASSWORD="$(printf '%s' '${operator_password_b64}' | base64 -d)"
+DOMAIN="${domain}"
+
+# Optional DuckDNS: point the name at this Elastic IP before Caddy asks for a certificate.
+if [ -n "${duckdns_subdomain}" ]; then
+  curl -fsS "https://www.duckdns.org/update?domains=${duckdns_subdomain}&token=${duckdns_token}&ip=${public_ip}" || true
+fi
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y ca-certificates curl git
+curl -fsSL https://get.docker.com | sh
+systemctl enable --now docker
+
+git clone --branch ${repo_branch} ${repo_url} /home/ubuntu/Noah-Ark
+cd /home/ubuntu/Noah-Ark
+
+# Bedrock uses the EC2 instance role; no keys go in this file.
+cat > .env <<EOF
+ARK_DOMAIN=$DOMAIN
+SIM_CPUS=${sim_cpus}
+BEDROCK_MODEL_ID=${bedrock_model_id}
+AWS_REGION=${bedrock_region}
+EOF
+
+OPERATOR_PASSWORD="$OPERATOR_PASSWORD" docker run --rm -e OPERATOR_PASSWORD \
+  -v ./infra/cloud:/c eclipse-mosquitto:2.0.22 \
+  sh -c 'mosquitto_passwd -c -b /c/passwd operator "$OPERATOR_PASSWORD" && chown 1883:1883 /c/passwd'
+
+docker run --rm -v .:/repo -w /repo/ml/predictive-maintenance python:3.12-slim \
+  sh -c 'pip install -q -r requirements.txt && python generate.py --days 14 --seed 7 && python train.py'
+
+docker build -t noah-ark-sitl simulation
+docker compose -f compose.yaml -f infra/cloud/compose.yaml up -d --build
+echo "NOAH ARK READY"
