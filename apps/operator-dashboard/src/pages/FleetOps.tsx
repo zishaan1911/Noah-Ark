@@ -7,7 +7,6 @@ import { FleetWeather } from '../components/FleetWeather';
 import { Header } from '../components/Header';
 import { SosInbox } from '../components/SosInbox';
 import { useFleet } from '../hooks/useFleet';
-import { usePartyRock } from '../hooks/usePartyRock';
 import { useTheme } from '../hooks/useTheme';
 import { fleetWindText, kpis } from '../lib/fleet';
 import { openSos } from '../lib/sosFeed';
@@ -18,7 +17,6 @@ const MAX_INBOX = 3;
 /** Fleet-scale view: every drone on one map, the dispatch queue, and the delivery numbers. */
 export function FleetOps() {
   const { conn, state, stats, weather, sos: feed, publish } = useFleet();
-  const item = usePartyRock();
   const [dismissed, setDismissed] = useState<Set<string>>(() => new Set());
   const [radar, setRadar] = useState(true);
   const [theme, toggleTheme] = useTheme();
@@ -34,9 +32,7 @@ export function FleetOps() {
   const droneCount = Object.keys(state.drones).length;
   const empty = droneCount === 0 && Object.keys(state.missions).length === 0;
 
-  // A pasted PartyRock SOS only joins while the MQTT feed has not seen the same id.
-  const pasted = item?.kind === 'sos' && !feed[item.sos.id] ? item.sos : null;
-  const inbox = [...openSos(feed), ...(pasted ? [pasted] : [])]
+  const inbox = openSos(feed)
     .filter((s) => !dismissed.has(s.id))
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
     .slice(0, MAX_INBOX);

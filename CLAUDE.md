@@ -14,11 +14,11 @@ These project skills live in `.claude/skills/` and are **mandatory**, not option
 | `ponytail-debt` | Before submission: list every `shortcut:` comment |
 | `parallel-sonnet` | Any task that splits into 2+ independent, file-disjoint pieces: fan out to Sonnet/Haiku agents, then review, test and commit |
 | `drone-design` | Any drone hardware work in `hardware/`: sizing, airframe, power chain, harness, subsystems, viewer |
-| `apple-design` | Any UI work: Ark Command, Ark Care, Ark SOS, PartyRock app UX, landing pages |
+| `apple-design` | Any UI work: Ark Command, Ark Care, Ark SOS, landing pages |
 
 ## Product rules
 - Keep all three use cases: **GDEX jungle last-mile**, **disaster relief**, **defence logistics**. Each mission carries a `mode`: `gdex | relief | military`.
-- AWS **Bedrock** and **PartyRock** must be used in the solution.
+- AWS **Bedrock** must be used in the solution.
 - **Hardware is design + simulation only; no physical build.** Design it to a buildable level of detail. Design inspiration: `../slipstream` (Gannet SX-01: machined unibody sized from the electronics, SPICE-modelled power chain, harness netlist, ArduPilot params + Lua, Blender renders).
 
 ## Components
@@ -29,7 +29,6 @@ These project skills live in `.claude/skills/` and are **mandatory**, not option
 | **Ark Command** | Operator dashboard | `apps/operator-dashboard/` | React + Vite + TypeScript + Tailwind |
 | **Ark Care** | Maintainer dashboard | `apps/maintainer-dashboard/` | React + Vite + TypeScript + Tailwind |
 | **Ark SOS** | Mobile help app | `apps/sos-mobile/` | Android, Kotlin + Jetpack Compose |
-| PartyRock apps | No-code Bedrock companion apps | `partyrock/` | PartyRock (spec + share link per app) |
 
 ## Architecture
 ```

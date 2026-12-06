@@ -3,7 +3,7 @@ import type { PayloadItem, SosTriage } from '@contracts';
 const MAX_KG = 2;
 const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
-/** A 2 kg relief kit from the triage. The rules follow the PartyRock kit prompt (partyrock/noah-ark-dispatch.md). */
+/** A 2 kg relief kit from the triage. The rules follow the kit prompt (backend/functions/mission-planner/prompts/kit.v1.md). */
 export function kitFor(triage: SosTriage): PayloadItem[] {
   const needs = new Set<string>(triage.needs);
   const conditions = triage.medicalConditions ?? [];

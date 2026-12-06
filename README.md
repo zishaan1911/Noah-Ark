@@ -9,9 +9,8 @@
 powershell -ExecutionPolicy Bypass -File .\demo.ps1      # Windows
 ```
 It builds the simulator image and trains the predictive-maintenance model on the first run (about 10 minutes, once),
-starts the local stack, then opens Ark Command at <http://localhost:5173> and the
-[PartyRock app](https://partyrock.aws/u/iamzishaan/hJn7bk5DlUb9/Noah's-Ark%253A-Rescue-and-Delivery-Drone-Fleet) in
-the browser. Ctrl+C stops everything. Needs Docker (with compose) or Podman + `podman-compose`, Node 22 and a browser.
+starts the local stack, then opens Ark Command at <http://localhost:5173> in the browser. Ctrl+C stops everything.
+Needs Docker (with compose) or Podman + `podman-compose`, Node 22 and a browser.
 
 | Local service | Stands in for |
 |---|---|
@@ -30,7 +29,6 @@ Try it:
    ```
 3. **GDEX** page: pick a start and a destination, Plan → Review → Send, then watch the flight in Map, Chase and Onboard.
 4. **Defence** page (`#/defence`): plan a resupply around the threat zones and authorise it with a second operator.
-5. **PartyRock**: triage an SOS with Bedrock, copy its SOS JSON and paste it into Ark Command.
 
 ## Components
 | Name | What it is | Folder |
@@ -59,12 +57,11 @@ Hackathon theme: GovTech & Social Impact (AWS x GDEX). Target award: **Best Logi
 | `ml/` | Model training: water-landing classifier, sensor fusion, predictive maintenance, flood demand forecast |
 | `backend/` | AWS Lambda functions (Bedrock-powered triage, planning, dispatch agent, reports) + knowledge base |
 | `apps/` | Operator dashboard, maintainer dashboard, SOS mobile app |
-| `partyrock/` | Prompts & specs for PartyRock companion apps |
 | `infra/` | AWS CDK infrastructure as code |
 | `shared/` | JSON schemas shared across edge, backend and apps |
 
 ## AWS services
-Bedrock (+ Agents, Knowledge Bases), PartyRock, IoT Core, IoT Greengrass, Location Service, Lambda,
+Bedrock (+ Agents, Knowledge Bases), IoT Core, IoT Greengrass, Location Service, Lambda,
 Step Functions, DynamoDB, Timestream, SageMaker, Transcribe, Translate, Rekognition, SNS, Amplify, S3.
 
 ## Scope

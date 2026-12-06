@@ -350,8 +350,8 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 
   <section class="section" id="apps" aria-labelledby="apps-h">
     <p class="eyebrow">Try it</p>
-    <h2 id="apps-h">ONE FLEET. <span>THREE WAYS IN.</span></h2>
-    <p class="lede">Operators run the fleet from Ark Command. People in need reach it from Ark SOS, as a no-code PartyRock prototype or as a native Android app.</p>
+    <h2 id="apps-h">ONE FLEET. <span>TWO WAYS IN.</span></h2>
+    <p class="lede">Operators run the fleet from Ark Command. People in need reach it from the native Ark SOS app.</p>
     <div class="apps">
       <article class="app reveal">
         <div class="art" aria-hidden="true">
@@ -371,30 +371,6 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
           <h3>ARK <span>COMMAND</span></h3>
           <p>A live fleet map, the incoming order and SOS queue, and one-click mission dispatch, with every drone's battery, link and ETA.</p>
           <div class="actions"><a class="pill red" data-link="ARK_COMMAND_URL" target="_blank" rel="noopener">Open Ark Command</a></div>
-        </div>
-      </article>
-
-      <article class="app reveal">
-        <div class="art" aria-hidden="true">
-          <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">
-            <rect width="320" height="200" fill="#f4f5f3"/>
-            <g font-family="JetBrains Mono, monospace" font-size="8">
-              <rect x="28" y="26" width="180" height="34" rx="8" fill="#fff" stroke="#e0e0e0"/>
-              <text x="40" y="47" fill="#333">"Banjir, 6 orang di bumbung..."</text>
-              <rect x="112" y="74" width="180" height="46" rx="8" fill="#fff" stroke="#e60000"/>
-              <text x="124" y="92" fill="#e60000">URGENCY 5 / 5 · FLOOD</text>
-              <text x="124" y="106" fill="#333">Kit: water, ORS, blankets ×6</text>
-              <rect x="28" y="134" width="200" height="40" rx="8" fill="#111"/>
-              <text x="40" y="151" fill="#fff">DISPATCH ARK-003</text>
-              <text x="40" y="164" fill="#aaa">2.0 kg · water landing · 9 min</text>
-            </g>
-          </svg>
-        </div>
-        <div class="body">
-          <span class="kind">Prototype · PartyRock on Amazon Bedrock</span>
-          <h3>ARK SOS <span>PARTYROCK</span></h3>
-          <p>The whole flow as a no-code Bedrock app: describe an emergency, get triage, a relief kit and a dispatch plan.</p>
-          <div class="actions"><a class="pill red" data-link="ARK_SOS_PARTYROCK_URL" target="_blank" rel="noopener">Try on PartyRock</a></div>
         </div>
       </article>
 
@@ -438,7 +414,6 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
   // shortcut: placeholders until Ark Command is hosted and the Ark SOS APK is released
   const LINKS = {
     ARK_COMMAND_URL: 'http://localhost:5173/', // demo branch: the local Ark Command
-    ARK_SOS_PARTYROCK_URL: "https://partyrock.aws/u/iamzishaan/hJn7bk5DlUb9/Noah's-Ark%253A-Rescue-and-Delivery-Drone-Fleet",
     ARK_SOS_APK_URL: '',
   };
   document.querySelectorAll('[data-link]').forEach(a => {

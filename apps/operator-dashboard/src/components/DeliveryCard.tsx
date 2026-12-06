@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import type { DroneEvent, Mission } from '@contracts';
+import type { DroneEvent } from '@contracts';
 import type { DroneApi } from '../hooks/useDrone';
 import { ARK1 } from '../lib/ark1';
 import { buildMission, payloadTotalKg } from '../lib/commands';
@@ -36,15 +36,7 @@ interface Props {
   liveKm: number | null;
   /** Chase and Onboard views: only the flying summary, about 300 px wide. */
   compact: boolean;
-  /** A mission copied from the PartyRock dispatch app; the card loads and plans it. */
-  incoming: Mission | null;
 }
-
-/** What an imported mission keeps when the card rebuilds it for the live drone. */
-const fromFields = (m: Mission | null) =>
-  m
-    ? { mode: m.mode, landingType: m.landingType, aiRationale: m.aiRationale, sosRequestIds: m.sosRequestIds }
-    : {};
 
 type StepState = { status: StepStatus; detail?: string };
 type Steps = Record<StepId, StepState>;
@@ -246,10 +238,8 @@ export function DeliveryCard({
   onReview,
   liveKm,
   compact,
-  incoming,
 }: Props) {
   const [rows, setRows] = useState<PayloadRow[]>([{ id: 1, item: 'GDEX parcel', qty: 1, kgEach: 1.2 }]);
-  const [from, setFrom] = useState<Mission | null>(null);
   const [planning, setPlanning] = useState(false);
   const [planError, setPlanError] = useState<string | null>(null);
   const [steps, setSteps] = useState<Steps>(INITIAL_STEPS);
@@ -296,27 +286,7 @@ export function DeliveryCard({
   const patchRow = (id: number, patch: Partial<PayloadRow>) =>
     editRows(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)));
 
-  // A PartyRock mission fills the card and plans at once; one that lands mid-flight waits until the card is idle.
-  const imported = useRef<string | null>(null);
-  useEffect(() => {
-    if (!incoming || phase !== 'idle' || imported.current === incoming.id) return;
-    imported.current = incoming.id;
-    const next = incoming.payload.map((p, i) => ({
-      id: i + 1,
-      item: p.item,
-      qty: p.qty,
-      kgEach: p.weightKg / p.qty,
-    }));
-    onSetPoint('start', incoming.origin);
-    onSetPoint('dest', incoming.destination);
-    setRows(next);
-    setFrom(incoming);
-    void plan(incoming.origin, incoming.destination, next, incoming);
-    // plan and onSetPoint are recreated each render; the id guard makes this run once per mission.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [incoming, phase]);
-
-  async function plan(s = start, d = dest, r = rows, src = from) {
+  async function plan(s = start, d = dest, r = rows) {
     if (!s || !d) return;
     setPlanning(true);
     setPlanError(null);
@@ -334,7 +304,6 @@ export function DeliveryCard({
         dest: d,
         plan: res.plan,
         payload: r,
-        ...fromFields(src),
       });
       onReview({ plan: res.plan, errors: validateMission(draft).errors });
     } catch (err) {
@@ -354,7 +323,6 @@ export function DeliveryCard({
       dest,
       plan: review.plan,
       payload: rows,
-      ...fromFields(from),
     });
     const check = validateMission(mission);
     if (!check.ok) {
@@ -376,7 +344,6 @@ export function DeliveryCard({
   }
 
   const backToPlan = () => {
-    setFrom(null);
     setPhase('idle');
     setSteps(INITIAL_STEPS);
     setFlight(null);
@@ -502,19 +469,6 @@ export function DeliveryCard({
     body = (
       <>
         <h2 className="m-0 text-[17px] font-semibold tracking-tight">Review route</h2>
-        {from && (
-          <div className="flex flex-col gap-1 rounded-xl bg-fill p-2.5" aria-label="From PartyRock">
-            <span className="text-[13px] font-semibold">
-              From PartyRock · {from.mode} · {from.landingType} landing
-            </span>
-            <span className="text-xs text-sub">
-              {from.droneId !== droneId
-                ? `AI picked ${from.droneId}; the live sim flies it as ${droneId}.`
-                : ''}
-              {from.aiRationale ? ` ${from.aiRationale}` : ''}
-            </span>
-          </div>
-        )}
         <dl className="m-0 grid grid-cols-3 gap-2">
           <Stat label="Distance" value={`${review.plan.distanceKm.toFixed(1)} km`} />
           <Stat label="ETA" value={`${Math.round(review.plan.etaMinutes)} min`} />

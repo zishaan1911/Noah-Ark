@@ -1,10 +1,9 @@
-# Runs the whole Noah's Ark demo on one Windows machine: the local stack, Ark Command, and the PartyRock app.
+# Runs the whole Noah's Ark demo on one Windows machine: the local stack and Ark Command.
 #   powershell -ExecutionPolicy Bypass -File .\demo.ps1          Ctrl+C stops everything.
 # Needs: Docker Desktop (or Podman + podman-compose), Node 22, a browser. Same steps as demo.sh.
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
-$PartyRockUrl = "https://partyrock.aws/u/iamzishaan/hJn7bk5DlUb9/Noah's-Ark%253A-Rescue-and-Delivery-Drone-Fleet"
 $DashboardUrl = 'http://localhost:5173'
 
 function Test-Command($Name) { [bool](Get-Command $Name -ErrorAction SilentlyContinue) }
@@ -46,15 +45,14 @@ try {
   Push-Location apps/operator-dashboard
   if (-not (Test-Path .env)) { Copy-Item .env.example .env }
   if (-not (Test-Path node_modules)) { Invoke-Checked npm install }
-  $Opener = Start-Job -ArgumentList $DashboardUrl, $PartyRockUrl -ScriptBlock {
-    param($Dashboard, $PartyRock)
+  $Opener = Start-Job -ArgumentList $DashboardUrl -ScriptBlock {
+    param($Dashboard)
     while ($true) {
       try { Invoke-WebRequest $Dashboard -UseBasicParsing -TimeoutSec 2 | Out-Null; break } catch { Start-Sleep 1 }
     }
     Start-Process $Dashboard
-    Start-Process $PartyRock
   }
-  Write-Host "==> Ark Command on $DashboardUrl, PartyRock opening in the browser. Ctrl+C to stop."
+  Write-Host "==> Ark Command on $DashboardUrl. Ctrl+C to stop."
   npm run dev -- --port 5173 --strictPort
 } finally {
   # Runs on Ctrl+C too.

@@ -7,7 +7,6 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 const HERE = new URL('.', import.meta.url).pathname;
 const OUT = HERE + 'clips/';
 const ADB = process.env.ADB ?? 'adb'; // from `nix develop .#mobile`
-const PARTYROCK = "https://partyrock.aws/u/iamzishaan/hJn7bk5DlUb9/Noah's-Ark%253A-Rescue-and-Delivery-Drone-Fleet";
 const DASH = 'http://localhost:5173/';
 const STAGE = 'http://localhost:8099/';
 mkdirSync(OUT, { recursive: true });
@@ -120,56 +119,11 @@ S.landing = async () => {
   await cap('Ark-1: the drone', 'Designed and simulated to a buildable level of detail');
   await smoothScroll(drone, 3000); await sleep(4000);
   const apps = await page.evaluate(() => document.getElementById('apps').getBoundingClientRect().top + scrollY);
-  await cap('Three ways in', 'Ark Command for operators · Ark SOS on PartyRock · Ark SOS for Android');
+  await cap('Two ways in', 'Ark Command for operators · Ark SOS for Android');
   await smoothScroll(apps, 3000); await sleep(5000);
   await recStop();
 };
 
-S.partyrock = async () => {
-  await page.goto(PARTYROCK);
-  await page.waitForTimeout(8000);
-  await page.getByRole('button', { name: 'Decline' }).click({ timeout: 2000 }).catch(() => {});
-  recStart('03-partyrock');
-  await chip('2', 'Ark SOS on PartyRock · Amazon Bedrock');
-  await cap('Ask for help in any language, from any browser', 'A neighbour, a village head or a relative abroad. No app to install', 'Relief · built on PartyRock');
-  await sleep(4000);
-  const msg = page.getByRole('textbox', { name: 'Message' });
-  await ring(msg, 'Malay: “Water up to the roof. 5 of us, a 6-month-old baby, grandma is diabetic and out of insulin.”', 'below');
-  await sleep(5500);
-  await ring(page.getByRole('textbox', { name: 'Where' }), 'Kampung Tempasuk, Kota Belud, Sabah', 'below');
-  await sleep(3500);
-  await unring();
-  await cap('Bedrock triages the message', 'Urgency, people at risk, needs and a 2 kg relief kit');
-  await click(page.getByRole('button', { name: 'Play' }).first());
-  await sleep(2000);
-  await move(1400, 700);
-  // wait for Bedrock to finish (the placeholder text disappears)
-  await page.waitForFunction(() => !document.body.innerText.includes("You're all set to"), null, { timeout: 90000 }).catch(() => {});
-  await sleep(5000);
-  const box = async (name) => {
-    const t = await page.getByText(name, { exact: true }).first().boundingBox();
-    const m = await page.getByRole('textbox', { name: 'Message' }).boundingBox();
-    const w = await page.getByRole('textbox', { name: 'Where' }).boundingBox(), vw = await page.evaluate(() => innerWidth);
-    const x = m.x - 8, right = m.x + 2 * (w.x - m.x) + m.width + 8; // the widgets span the same columns as the input row, centred
-    return { x, y: t.y - 14, width: right - x, height: name === 'Reply to sender' ? 200 : 180 * vw / 1920 };
-  };
-  await rect(await box('Triage'), 'Urgency, mode, people at risk and medical needs, read from a Malay message', 'above');
-  await cap('Triage in seconds', 'Urgency, who is at risk, what they need, which medicine', 'Amazon Bedrock');
-  await sleep(8000);
-  await rect(await box('SOS for Ark Command'), 'A machine-readable SOS, same JSON schema as the phone app and backend', 'above');
-  await cap('A structured SOS for Ark Command', 'Validated against the shared schema before it can drive a flight');
-  await sleep(7000);
-  await unring();
-  await page.getByText('Reply to sender', { exact: true }).first().evaluate((e) => e.scrollIntoView({ block: 'start', behavior: 'smooth' }));
-  await sleep(1500);
-  await rect(await box('Reply to sender'), 'Replies in Malay with what to do until the drone arrives', 'below');
-  await cap('A calm reply, in their own language', 'Safety advice while the drone is arranged');
-  await sleep(7000);
-  await unring();
-  await recStop();
-};
-
-// Records the phone itself (adb screenrecord) while driving it; the stage segment shows it later.
 S.phone = async () => {
   execFileSync('wmctrl', ['-a', 'Android Emulator']);
   adb('shell', 'am', 'start', '-n', 'com.noahark.arksos/.MainActivity');
@@ -393,7 +347,7 @@ S.outro = async () => {
   await ov('cursor', false);
   recStart(process.env.OUTRO ?? '10-outro');
   await ov('card', `<div><h1>Noah's <span>Ark</span></h1><p>Flood victims · interior communities · frontline units.<br>One amphibious fleet, one AI brain.</p>
-    <div class="k">Amazon Bedrock · PartyRock · IoT Core · SageMaker · Location Service · Lambda · Step Functions</div><div class="k" style="margin-top:60px;font-size:14px;letter-spacing:.04em;text-transform:none;line-height:1.6">${process.env.CREDIT ?? 'Music: “Inspired” by Kevin MacLeod (incompetech.com) · Licensed under CC BY 4.0'}</div></div>`);
+    <div class="k">Amazon Bedrock · IoT Core · SageMaker · Location Service · Lambda · Step Functions</div><div class="k" style="margin-top:60px;font-size:14px;letter-spacing:.04em;text-transform:none;line-height:1.6">${process.env.CREDIT ?? 'Music: “Inspired” by Kevin MacLeod (incompetech.com) · Licensed under CC BY 4.0'}</div></div>`);
   await sleep(7000);
   await recStop();
 };

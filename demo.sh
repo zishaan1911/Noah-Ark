@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Runs the whole Noah's Ark demo on one machine: the local stack, Ark Command, and the PartyRock app.
+# Runs the whole Noah's Ark demo on one machine: the local stack and Ark Command.
 #   ./demo.sh          Ctrl+C stops everything.
 # Needs: Docker (with compose) or Podman (with podman-compose), Node 22, a browser.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-PARTYROCK_URL="https://partyrock.aws/u/iamzishaan/hJn7bk5DlUb9/Noah's-Ark%253A-Rescue-and-Delivery-Drone-Fleet"
 DASHBOARD_URL="http://localhost:5173"
 
 if command -v docker >/dev/null && docker info >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then  # docker info: the daemon is reachable, not just installed
@@ -41,6 +40,6 @@ trap 'echo "==> Stopping"; $COMPOSE down' EXIT
 cd apps/operator-dashboard
 [ -f .env ] || cp .env.example .env
 [ -d node_modules ] || npm install
-(until curl -s -o /dev/null "$DASHBOARD_URL"; do sleep 1; done; open_url "$DASHBOARD_URL"; open_url "$PARTYROCK_URL") &
-echo "==> Ark Command on $DASHBOARD_URL, PartyRock opening in the browser. Ctrl+C to stop."
+(until curl -s -o /dev/null "$DASHBOARD_URL"; do sleep 1; done; open_url "$DASHBOARD_URL") &
+echo "==> Ark Command on $DASHBOARD_URL. Ctrl+C to stop."
 npm run dev -- --port 5173 --strictPort

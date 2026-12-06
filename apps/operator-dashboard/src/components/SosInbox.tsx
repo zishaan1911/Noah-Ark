@@ -7,7 +7,7 @@ import { sosToOrder } from '../lib/sos';
 import { validateMissionRequest } from '../lib/validate';
 
 interface Props {
-  /** A triaged SOS request from PartyRock. */
+  /** An open SOS request from the feed. */
   sos: SosRequest;
   connected: boolean;
   /** Publishes the order on fleet/orders; rejects if the broker is not reachable. */
@@ -22,7 +22,7 @@ const urgencyCls = (u: number) =>
 
 type Phase = 'idle' | 'sending' | 'queued';
 
-/** The SOS that PartyRock triaged, with the kit the drone would carry and one button to hand it to the dispatcher. */
+/** The triaged SOS, with the kit the drone would carry and one button to hand it to the dispatcher. */
 export function SosInbox({ sos, connected, onDispatch, onDismiss }: Props) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [error, setError] = useState<string | null>(null);

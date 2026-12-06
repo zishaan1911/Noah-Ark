@@ -42,7 +42,7 @@
     const host = document.createElement('div');
     host.id = '__ovhost';
     const sh = host.attachShadow({ mode: 'open' });
-    // DOM APIs, not innerHTML: some pages (PartyRock) enforce Trusted Types.
+    // DOM APIs, not innerHTML: some pages enforce Trusted Types.
     const el = (tag, cls, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; parent.appendChild(e); return e; };
     const st = el('style', '', sh); st.textContent = css;
     const root = el('div', 'root', sh);

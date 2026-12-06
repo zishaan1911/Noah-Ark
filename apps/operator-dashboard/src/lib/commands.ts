@@ -20,10 +20,10 @@ export interface MissionInput {
   payload: PayloadRow[];
   /** Default gdex; the defence terminal sends military resupply. */
   mode?: Mission['mode'];
-  /** Default ground; a PartyRock mission may ask for water. */
+  /** Default ground; an SOS may ask for water. */
   landingType?: Mission['landingType'];
   aiRationale?: string;
-  /** The SOS requests this mission answers (from a PartyRock SOS). */
+  /** The SOS requests this mission answers. */
   sosRequestIds?: string[];
 }
 

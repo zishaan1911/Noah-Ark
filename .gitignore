@@ -41,3 +41,4 @@ infra/cloud/passwd
 *.tfstate
 *.tfstate.*
 terraform.tfvars
+*.tsbuildinfo

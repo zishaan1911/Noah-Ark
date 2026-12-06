@@ -4,7 +4,7 @@ A one-page pitch for GDEX, in plain HTML, CSS and JS: no framework, no build ste
 
 1. **Freight hero:** a reach stacker loads a GDEX container onto a truck. The clip is scrubbed by scroll. "OUR SERVICES" then slides behind the truck while the services strip slides in.
 2. **Jungle last mile:** ARK-001 flies a GDEX parcel 20 km over the rainforest, drops it at a longhouse village and flies home.
-3. How it works, the drone (specs and gallery), and the apps (Ark Command, Ark SOS on PartyRock, Ark SOS for Android).
+3. How it works, the drone (specs and gallery), and the apps (Ark Command, Ark SOS for Android).
 
 ## Run
 
@@ -20,7 +20,6 @@ Set the app links in the `LINKS` object at the top of the script in `index.html`
 | Key | Now |
 |---|---|
 | `ARK_COMMAND_URL` | placeholder (Ark Command is not hosted yet) |
-| `ARK_SOS_PARTYROCK_URL` | the PartyRock app from `partyrock/noah-ark-dispatch.md` |
 | `ARK_SOS_APK_URL` | placeholder (no APK release yet) |
 
 ## Assets and how they're made

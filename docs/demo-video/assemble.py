@@ -21,7 +21,6 @@ cruise = g["cruiseEnd"] - g["cruiseStart"]
 PARTS = [
     ("01", "01-intro", 1.1, None, None),
     ("02", "02-landing", 1.3, None, None),
-    ("03", "03-partyrock", 1.3, None, None),
     ("04", "04-android", 1.3, None, None),
     ("05", "05-fleet", 1.25, None, None),
     ("06", "06-phone-update", 1.0, None, None),
