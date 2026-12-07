@@ -1,7 +1,7 @@
 variable "region" {
   description = "AWS region for the demo host. Bedrock must be available here, or set bedrock_region."
   type        = string
-  default     = "ap-southeast-1"
+  default     = "ap-southeast-5" # Malaysia
 }
 
 variable "bedrock_region" {
