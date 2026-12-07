@@ -40,13 +40,7 @@ Try it:
 - **Oracle Cloud free VM**: the same stack behind Caddy: [`infra/cloud/`](infra/cloud/README.md).
 
 ## Components
-| Name | What it is | Folder |
-|---|---|---|
-| **Ark** | The amphibious delivery drone (hardware + edge AI) | `hardware/`, `edge/`, `simulation/` |
-| **Ark Brain** | AWS + Bedrock AI layer: triage, planning, dispatch, forecasting | `backend/`, `ml/`, `infra/` |
-| **Ark Command** | Operator dashboard | `apps/operator-dashboard/` |
-| **Ark Care** | Maintainer dashboard (planned, not built) | `apps/maintainer-dashboard/` |
-| **Ark SOS** | Mobile app for people seeking help | `apps/sos-mobile/` |
+![Noah's Ark architecture](docs/diagrams/architecture.drawio.svg)
 
 Autonomous delivery drone that **flies in rain**, **lands on water**, and **offloads tasks to AWS**.
 Hackathon theme: GovTech & Social Impact (AWS x GDEX). Target award: **Best Logistics AI Solution**.
