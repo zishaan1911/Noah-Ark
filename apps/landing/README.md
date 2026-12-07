@@ -19,7 +19,7 @@ Set the app links in the `LINKS` object at the top of the script in `index.html`
 
 | Key | Now |
 |---|---|
-| `ARK_COMMAND_URL` | `command/` on GitHub Pages (deployed by `pages.yml`), `http://localhost:5173/` anywhere else |
+| `ARK_COMMAND_URL` | `http://localhost:5173/` locally, `command/` on the deployed host (`infra/cloud/build-site.sh`) |
 | `ARK_SOS_APK_URL` | placeholder (no APK release yet) |
 
 ## Assets and how they're made

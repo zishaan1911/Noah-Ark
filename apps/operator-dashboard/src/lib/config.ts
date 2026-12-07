@@ -1,4 +1,4 @@
-// `||`: CI passes an empty string when the MQTT_URL variable is unset.
+// `||`: an empty VITE_MQTT_URL falls back to the local broker.
 export const MQTT_URL = import.meta.env.VITE_MQTT_URL || 'ws://localhost:9101';
 
 /**

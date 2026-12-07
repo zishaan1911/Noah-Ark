@@ -26,8 +26,8 @@ An amphibious, all-weather delivery drone with an AI brain on AWS.
    output that drives a mission is schema-checked.
 3. **Three customers, one fleet.** GDEX parcels (`gdex`), flood relief (`relief`) and frontline resupply (`military`)
    share the same airframe, contracts and dispatch optimiser.
-4. **Deployable free.** The whole demo runs on one Oracle Cloud Always Free VM behind HTTPS, with the web pages on
-   GitHub Pages.
+4. **One-command deploy.** `tofu apply` brings up the whole demo on one AWS EC2 host behind HTTPS: web pages, broker,
+   simulated fleet and SOS API, with Bedrock through the instance role.
 
 ## Business model
 

@@ -37,7 +37,6 @@ Try it:
 ## Deploy
 - **AWS** (OpenTofu): one EC2 host for the backend and the web frontends, Bedrock via the instance role:
   [`infra/aws/`](infra/aws/README.md).
-- **Oracle Cloud free VM**: the same stack behind Caddy: [`infra/cloud/`](infra/cloud/README.md).
 
 ## Components
 ![Noah's Ark architecture](docs/diagrams/architecture.drawio.svg)

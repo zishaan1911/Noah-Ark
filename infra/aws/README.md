@@ -95,7 +95,7 @@ This module is the lift-and-shift step. When the serverless stack is built, the 
 ## Limits
 
 - One shared operator password; no per-user accounts. Replace with IoT Core + Cognito when the native stack exists.
-- User-data contains the operator password and optional DuckDNS token, so both are visible to root on the host
-  (same trade-off as the Oracle module). Use SSM Parameter Store if that matters.
+- User-data contains the operator password and optional DuckDNS token, so both are visible to root on the host.
+  Use SSM Parameter Store if that matters.
 - The serverless target (API Gateway, Step Functions, IoT Core, Timestream, SageMaker) is not built; this module is
   the lift-and-shift step that runs the code that already exists.
