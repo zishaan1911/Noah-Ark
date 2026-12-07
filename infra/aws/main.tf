@@ -84,7 +84,7 @@ resource "aws_route_table_association" "ark" {
 
 resource "aws_security_group" "ark" {
   name        = "${var.instance_name}-web"
-  description = "Noah's Ark demo: SSH, HTTP and HTTPS only"
+  description = "Noah Ark demo: SSH, HTTP and HTTPS only" # EC2 rejects apostrophes here
   vpc_id      = aws_vpc.ark.id
   tags        = merge(local.tags, { Name = var.instance_name })
 
@@ -97,7 +97,7 @@ resource "aws_security_group" "ark" {
   }
 
   ingress {
-    description = "Caddy HTTP (Let's Encrypt + redirect)"
+    description = "Caddy HTTP (ACME challenge + redirect)"
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"

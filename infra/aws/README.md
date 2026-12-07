@@ -32,6 +32,7 @@ origin and certificate.
 cd infra/aws
 cp terraform.tfvars.example terraform.tfvars   # fill in operator password and your SSH CIDR
 tofu init
+eval "$(aws configure export-credentials --format env)"   # after `aws login`: the provider can't read its session
 tofu apply
 ```
 

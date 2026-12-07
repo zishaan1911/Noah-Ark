@@ -50,9 +50,9 @@ variable "operator_password" {
 }
 
 variable "bedrock_model_id" {
-  description = "Bedrock model for triage and kit planning, e.g. anthropic.claude-3-5-sonnet-20241022-v2:0."
+  description = "Bedrock model or inference profile for triage, kits and rationale. global.* routes cross-region; Malaysia has no on-demand Claude for this account."
   type        = string
-  default     = "anthropic.claude-3-5-sonnet-20241022-v2:0"
+  default     = "global.anthropic.claude-haiku-4-5-20251001-v1:0"
 }
 
 variable "domain" {

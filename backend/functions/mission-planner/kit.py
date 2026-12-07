@@ -93,7 +93,7 @@ def ask_bedrock(sos: dict, client, model_id: str, cap_kg: float) -> tuple[list, 
         modelId=model_id,
         system=[{"text": system}],
         messages=[{"role": "user", "content": [{"text": json.dumps(sender, ensure_ascii=False)}]}],
-        inferenceConfig={"temperature": 0.2, "maxTokens": 2000},
+        inferenceConfig={"maxTokens": 2000},  # no temperature: current Claude models reject sampling params
     )
     text = "".join(part.get("text", "") for part in resp["output"]["message"]["content"])
     # Models sometimes wrap JSON in a code fence despite the prompt.
