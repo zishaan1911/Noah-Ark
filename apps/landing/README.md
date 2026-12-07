@@ -20,6 +20,7 @@ Set the app links in the `LINKS` object at the top of the script in `index.html`
 | Key | Now |
 |---|---|
 | `ARK_COMMAND_URL` | `http://localhost:5173/` locally, `command/` on the deployed host (`infra/cloud/build-site.sh`) |
+| `ARK_SOS_WEB_URL` | `http://localhost:8099/` locally (serve `apps/sos-web`), `sos/` on the deployed host |
 | `ARK_SOS_APK_URL` | placeholder (no APK release yet) |
 
 ## Assets and how they're made

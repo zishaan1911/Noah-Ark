@@ -391,7 +391,8 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
           <h3>ARK SOS <span>ANDROID</span></h3>
           <p>The native app. It sends your location and a call for help in four languages, straight to Ark Command.</p>
           <div class="actions">
-            <a class="pill red" data-link="ARK_SOS_APK_URL" target="_blank" rel="noopener">Download APK</a>
+            <a class="pill red" data-link="ARK_SOS_WEB_URL" target="_blank" rel="noopener">Try it in the browser</a>
+            <a class="pill" data-link="ARK_SOS_APK_URL" target="_blank" rel="noopener">Download APK</a>
             <a class="pill" href="https://github.com/zishaan1911/Noah-Ark/tree/main/apps/sos-mobile" target="_blank" rel="noopener">Source</a>
           </div>
         </div>
@@ -416,6 +417,7 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
   const local = location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname);
   const LINKS = {
     ARK_COMMAND_URL: local ? 'http://localhost:5173/' : 'command/',
+    ARK_SOS_WEB_URL: local ? 'http://localhost:8099/' : 'sos/',
     ARK_SOS_APK_URL: '',
   };
   document.querySelectorAll('[data-link]').forEach(a => {

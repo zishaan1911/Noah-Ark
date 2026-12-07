@@ -7,7 +7,7 @@ and applies these on first boot; you rarely run them by hand.
 |---|---|
 | `compose.yaml` | override for the root `compose.yaml`: adds Caddy, hides the broker and SOS API behind it |
 | `Caddyfile` | HTTPS for `ARK_DOMAIN`: `/mqtt` → broker, `/v1` → SOS API, everything else → the static site |
-| `build-site.sh` | builds the landing page + Ark Command into `site/` (git-ignored) with `wss://<domain>/mqtt` baked in |
+| `build-site.sh` | builds the landing page, Ark Command and Ark SOS web into `site/` (git-ignored) with `wss://<domain>/mqtt` baked in |
 | `mosquitto.conf`, `acl` | broker: anonymous watch-only, `operator` may command |
 | `passwd` | created on the host from `operator_password`; git-ignored, never commit it |
 

@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffbff">
+<title>Ark SOS</title>
+<style>
+  :root {
+    --red: #d32f2f; --primary: #c62828; --bg: #fffbff; --ink: #201a19; --muted: #534341; --outline: #857371;
+    --tint: #fde7e4; --chip: #ffdad6; --on-chip: #410002; --error: #b3261e; --line: #f5ddda;
+    font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Tamil", sans-serif;
+    color: var(--ink);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: #1a1213; display: grid; place-items: center; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+
+  .stage { display: flex; align-items: center; gap: 72px; }
+  .story { width: 340px; color: #f4e6e4; display: none; }
+  .story h2 { font-size: 2.4rem; line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 14px; }
+  .story p { margin: 0 0 14px; color: #d9c4c1; }
+  .story a { color: #fff; font-weight: 600; }
+
+  /* Full screen on a phone, a device frame on a desktop. */
+  .phone { width: 100vw; height: 100dvh; background: var(--bg); display: flex; flex-direction: column; overflow: hidden; }
+  @media (min-width: 700px) {
+    .phone { width: 390px; height: min(844px, calc(100dvh - 48px)); border-radius: 48px; border: 10px solid #0c0c0c;
+      box-shadow: 0 0 0 2px #333, 0 40px 90px rgba(0,0,0,.55); }
+  }
+  @media (min-width: 1000px) { .story { display: block; } }
+
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 10px; }
+  .bar h1 { font-size: 1.35rem; letter-spacing: -0.01em; margin: 0; }
+  .bar select { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 10px; min-height: 36px; }
+
+  .body { flex: 1; overflow-y: auto; padding: 8px 20px 16px; display: flex; flex-direction: column; }
+  .body h2 { font-size: 1.3rem; margin: 4px 0 12px; letter-spacing: -0.01em; }
+  .center { text-align: center; }
+  .grow { flex: 1; }
+  .msg { min-height: 3em; font-weight: 500; }
+  .msg.err { color: var(--error); }
+
+  /* The hold button: a red disc inside a ring that fills while held. */
+  .hold { position: relative; width: min(72vw, 270px); aspect-ratio: 1; margin: 0 auto; border: 0; padding: 0; background: none;
+    border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+  .hold svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .hold .disc { position: absolute; inset: 9%; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-content: center;
+    box-shadow: 0 8px 24px rgba(211,47,47,.35); transition: transform 100ms ease-out; }
+  .hold:active .disc, .hold.holding .disc { transform: scale(0.97); }
+  .hold .label { font-size: 3.6rem; font-weight: 900; letter-spacing: 0.02em; line-height: 1; }
+  .hold .keep { font-size: .9rem; min-height: 1.3em; margin-top: 6px; opacity: 0; }
+  .hold.holding .keep { opacity: 1; }
+  .hold:disabled { cursor: default; }
+  .hold:disabled .disc { background: #9e9e9e; box-shadow: none; }
+  .hold:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
+
+  .where { display: flex; gap: 6px; justify-content: center; margin: 12px 0 0; flex-wrap: wrap; }
+  .seg { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font-size: .85rem; min-height: 36px; cursor: pointer; }
+  .seg[aria-pressed="true"] { background: var(--chip); border-color: var(--chip); color: var(--on-chip); font-weight: 600; }
+
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: flex; gap: 14px; align-items: center; min-height: 48px; padding: 4px 0; }
+  .steps svg { width: 26px; height: 26px; flex: none; fill: var(--outline); opacity: .45; }
+  .steps li.done svg { fill: var(--primary); opacity: 1; }
+  .steps b { display: block; font-weight: 600; }
+  .steps small { color: var(--muted); font-size: .9rem; }
+  .ref { font-size: .75rem; color: var(--muted); word-break: break-all; margin-top: 8px; }
+
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); }
+  .stepper { display: flex; align-items: center; gap: 4px; }
+  .stepper button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 1.3rem; cursor: pointer; }
+  .stepper button:disabled { opacity: .35; cursor: default; }
+  .stepper output { min-width: 2ch; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  label.field { display: block; margin-top: 14px; font-weight: 500; font-size: .92rem; }
+  label.field input, label.field textarea { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid #d8c2bf; border-radius: 12px; background: #fff; font-weight: 400; }
+  label.field textarea { min-height: 76px; resize: vertical; }
+  .hint { color: var(--error); font-size: .85rem; margin-top: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1px solid #d8c2bf; background: #fff; border-radius: 10px; padding: 8px 14px; min-height: 44px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--chip); border-color: var(--chip); color: var(--on-chip); font-weight: 600; }
+  .primary { width: 100%; min-height: 54px; border: 0; border-radius: 999px; background: var(--primary); color: #fff; font-weight: 600; margin-top: 18px; cursor: pointer; }
+  .primary:disabled { background: #e7d6d3; color: var(--muted); cursor: default; }
+  .note { color: var(--muted); font-size: .9rem; margin-top: 12px; }
+
+  .kit { list-style: none; padding: 0; margin: 0; }
+  .kit li { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+  .kit .qty { width: 30px; height: 30px; border-radius: 50%; background: var(--chip); color: var(--on-chip); display: grid; place-items: center; font-size: .8rem; flex: none; }
+  .kit .name { flex: 1; }
+  .gauge { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; margin-top: 16px; }
+  .gauge div { height: 100%; background: var(--primary); }
+
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); background: #fbf1ef; padding-bottom: env(safe-area-inset-bottom); }
+  .tabs button { border: 0; background: none; padding: 8px 0 10px; display: grid; justify-items: center; gap: 2px; font-size: .75rem; min-height: 60px; cursor: pointer; color: var(--muted); }
+  .tabs svg { width: 24px; height: 24px; fill: currentColor; padding: 2px 14px; border-radius: 999px; box-sizing: content-box; }
+  .tabs [aria-selected="true"] { color: var(--ink); font-weight: 600; }
+  .tabs [aria-selected="true"] svg { background: var(--chip); }
+
+  @media (prefers-reduced-motion: reduce) { .hold .disc { transition: none; } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="story">
+    <h2>Ark SOS, in your browser</h2>
+    <p>This is the Android help app, running on the web. No login, no forms first: hold the red button for two seconds.</p>
+    <p>The SOS goes to the same AWS API as the phone. Bedrock triages it and packs a 2 kg kit, and it appears live on
+      <a href="../command/#/fleet" target="_blank" rel="noopener">Ark Command</a>.</p>
+    <p>People, Needs and Supplies work like the app; the status updates as a drone is dispatched.</p>
+  </aside>
+  <main class="phone">
+    <header class="bar"><h1>Ark SOS</h1><select id="lang"></select></header>
+    <div class="body" id="body" role="tabpanel"></div>
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+  </main>
+</div>
+<script>
+// Web twin of apps/sos-mobile: same API (shared/api/openapi.yaml), same report rules as SosViewModel.kt.
+// The strings are copied from the Android res/values*/strings.xml.
+// shortcut: strings are a copy, re-copy them when the Android strings change; no background location updates yet.
+const STRINGS = {"en":{"language":"Language","tab_sos":"SOS","tab_people":"People","tab_needs":"Needs","tab_supplies":"Supplies","hold_to_send":"Hold for 2 seconds to call for help","keep_holding":"Keep holding…","sos_hint":"Your location goes to the rescue team.","finding_location":"Finding your location…","sending":"Sending…","send_failed":"Could not send. Check your signal and try again.","location_off":"Turn on location (GPS).","location_denied":"Allow location so the drone can find you.","help_coming":"Help is coming","help_arrived":"Help has arrived","step_sent":"SOS sent","step_sent_detail":"We have your request and location.","step_arranged":"Help is being arranged","step_arranged_detail":"A coordinator is choosing what to send.","step_drone":"Drone on the way","step_drone_named":"Drone {1} on the way","step_drone_eta":"About {1} min. Stay where you are if it is safe.","step_drone_wait":"Stay where you are if it is safe.","step_delivered":"Delivered","step_delivered_detail":"Take the supplies from the drone.","done":"Done","reference":"Reference: {1}","people_title":"Who is with you?","people_total":"People (including you)","children":"Children","elderly":"Elderly","disabled":"Disabled","pregnant":"Pregnant women","phone_label":"Phone (optional)","phone_invalid":"Use the international format, e.g. +60123456789","needs_title":"What do you need?","need_water":"Water","need_food":"Food","need_medicine":"Medicine","need_baby_supplies":"Baby supplies","need_shelter":"Shelter","need_rescue":"Rescue","need_other":"Other","medicines_label":"Medicines needed","medicines_hint":"e.g. insulin, paracetamol","notes_label":"Anything else?","notes_hint":"Any language","send_details":"Send details","details_sent":"Details sent","details_with_sos":"Sent with your SOS","supplies_title":"What the drone brings","supplies_empty":"The rescue team plans what to send once your SOS arrives.","supplies_pending":"Planned. Waiting for a coordinator to approve.","supplies_total":"{1} of {2} kg","fewer":"Fewer","more":"More"},"ms":{"language":"Bahasa","tab_sos":"SOS","tab_people":"Orang","tab_needs":"Keperluan","tab_supplies":"Bekalan","hold_to_send":"Tekan dan tahan 2 saat untuk minta bantuan","keep_holding":"Terus tahan…","sos_hint":"Lokasi anda dihantar kepada pasukan penyelamat.","finding_location":"Mencari lokasi anda…","sending":"Menghantar…","send_failed":"Tidak dapat dihantar. Semak isyarat anda dan cuba lagi.","location_off":"Hidupkan lokasi (GPS).","location_denied":"Benarkan akses lokasi supaya dron dapat mencari anda.","help_coming":"Bantuan dalam perjalanan","help_arrived":"Bantuan telah tiba","step_sent":"SOS dihantar","step_sent_detail":"Kami telah menerima permintaan dan lokasi anda.","step_arranged":"Bantuan sedang diatur","step_arranged_detail":"Penyelaras sedang memilih bekalan.","step_drone":"Dron dalam perjalanan","step_drone_named":"Dron {1} dalam perjalanan","step_drone_eta":"Kira-kira {1} minit. Kekal di tempat anda jika selamat.","step_drone_wait":"Kekal di tempat anda jika selamat.","step_delivered":"Telah dihantar","step_delivered_detail":"Ambil bekalan daripada dron.","done":"Selesai","reference":"Rujukan: {1}","people_title":"Siapa bersama anda?","people_total":"Jumlah orang (termasuk anda)","children":"Kanak-kanak","elderly":"Warga emas","disabled":"OKU","pregnant":"Wanita hamil","phone_label":"Telefon (pilihan)","phone_invalid":"Gunakan format antarabangsa, cth. +60123456789","needs_title":"Apa yang anda perlukan?","need_water":"Air","need_food":"Makanan","need_medicine":"Ubat","need_baby_supplies":"Barangan bayi","need_shelter":"Tempat berlindung","need_rescue":"Diselamatkan","need_other":"Lain-lain","medicines_label":"Ubat yang diperlukan","medicines_hint":"cth. insulin, paracetamol","notes_label":"Maklumat lain?","notes_hint":"Dalam apa-apa bahasa","send_details":"Hantar maklumat","details_sent":"Maklumat dihantar","details_with_sos":"Dihantar bersama SOS anda","supplies_title":"Apa yang dibawa oleh dron","supplies_empty":"Pasukan penyelamat akan merancang bekalan sebaik sahaja SOS anda diterima.","supplies_pending":"Sudah dirancang. Menunggu kelulusan penyelaras.","supplies_total":"{1} daripada {2} kg","fewer":"Kurang","more":"Tambah"},"zh":{"language":"语言","tab_sos":"求救","tab_people":"人员","tab_needs":"需求","tab_supplies":"物资","hold_to_send":"按住 2 秒发出求救","keep_holding":"继续按住…","sos_hint":"您的位置将发送给救援队。","finding_location":"正在获取您的位置…","sending":"正在发送…","send_failed":"发送失败。请检查信号后重试。","location_off":"请开启定位（GPS）。","location_denied":"请允许定位，以便无人机找到您。","help_coming":"救援正在路上","help_arrived":"救援已到达","step_sent":"求救已发送","step_sent_detail":"我们已收到您的请求和位置。","step_arranged":"正在安排救援","step_arranged_detail":"协调员正在挑选物资。","step_drone":"无人机正在路上","step_drone_named":"无人机 {1} 正在路上","step_drone_eta":"约 {1} 分钟。如安全，请留在原地。","step_drone_wait":"如安全，请留在原地。","step_delivered":"已送达","step_delivered_detail":"请从无人机上取下物资。","done":"完成","reference":"编号：{1}","people_title":"谁和您在一起？","people_total":"总人数（包括您）","children":"儿童","elderly":"老人","disabled":"残障人士","pregnant":"孕妇","phone_label":"电话（选填）","phone_invalid":"请使用国际格式，例如 +60123456789","needs_title":"您需要什么？","need_water":"饮用水","need_food":"食物","need_medicine":"药物","need_baby_supplies":"婴儿用品","need_shelter":"住所","need_rescue":"救援","need_other":"其他","medicines_label":"所需药物","medicines_hint":"例如：胰岛素、扑热息痛","notes_label":"其他情况？","notes_hint":"任何语言均可","send_details":"发送详情","details_sent":"详情已发送","details_with_sos":"将随求救一起发送","supplies_title":"无人机运送的物资","supplies_empty":"收到您的求救后，救援队会安排要运送的物资。","supplies_pending":"已安排，等待协调员批准。","supplies_total":"{1} / {2} 公斤","fewer":"减少","more":"增加"},"ta":{"language":"மொழி","tab_sos":"SOS","tab_people":"நபர்கள்","tab_needs":"தேவைகள்","tab_supplies":"பொருட்கள்","hold_to_send":"உதவி கேட்க 2 விநாடிகள் அழுத்திப் பிடிக்கவும்","keep_holding":"தொடர்ந்து அழுத்திப் பிடிக்கவும்…","sos_hint":"உங்கள் இருப்பிடம் மீட்புக் குழுவுக்கு அனுப்பப்படும்.","finding_location":"உங்கள் இருப்பிடத்தைக் கண்டறிகிறது…","sending":"அனுப்புகிறது…","send_failed":"அனுப்ப முடியவில்லை. சிக்னலைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.","location_off":"இருப்பிடத்தை (GPS) இயக்கவும்.","location_denied":"ட்ரோன் உங்களைக் கண்டுபிடிக்க இருப்பிட அனுமதி வழங்கவும்.","help_coming":"உதவி வருகிறது","help_arrived":"உதவி வந்துவிட்டது","step_sent":"SOS அனுப்பப்பட்டது","step_sent_detail":"உங்கள் கோரிக்கையும் இருப்பிடமும் கிடைத்தன.","step_arranged":"உதவி ஏற்பாடு செய்யப்படுகிறது","step_arranged_detail":"ஒருங்கிணைப்பாளர் பொருட்களைத் தேர்வு செய்கிறார்.","step_drone":"ட்ரோன் வருகிறது","step_drone_named":"ட்ரோன் {1} வருகிறது","step_drone_eta":"சுமார் {1} நிமிடங்கள். பாதுகாப்பாக இருந்தால் அங்கேயே இருங்கள்.","step_drone_wait":"பாதுகாப்பாக இருந்தால் அங்கேயே இருங்கள்.","step_delivered":"வழங்கப்பட்டது","step_delivered_detail":"ட்ரோனிலிருந்து பொருட்களை எடுத்துக்கொள்ளுங்கள்.","done":"முடிந்தது","reference":"குறிப்பு எண்: {1}","people_title":"உங்களுடன் யார் இருக்கிறார்கள்?","people_total":"மொத்த நபர்கள் (நீங்கள் உட்பட)","children":"குழந்தைகள்","elderly":"முதியவர்கள்","disabled":"மாற்றுத்திறனாளிகள்","pregnant":"கர்ப்பிணிகள்","phone_label":"தொலைபேசி (விருப்பம்)","phone_invalid":"சர்வதேச வடிவத்தைப் பயன்படுத்தவும், எ.கா. +60123456789","needs_title":"உங்களுக்கு என்ன தேவை?","need_water":"குடிநீர்","need_food":"உணவு","need_medicine":"மருந்து","need_baby_supplies":"குழந்தைப் பொருட்கள்","need_shelter":"தங்குமிடம்","need_rescue":"மீட்பு","need_other":"மற்றவை","medicines_label":"தேவையான மருந்துகள்","medicines_hint":"எ.கா. இன்சுலின், பாராசிட்டமால்","notes_label":"வேறு ஏதேனும்?","notes_hint":"எந்த மொழியிலும்","send_details":"விவரங்களை அனுப்பு","details_sent":"விவரங்கள் அனுப்பப்பட்டன","details_with_sos":"உங்கள் SOS உடன் அனுப்பப்படும்","supplies_title":"ட்ரோன் கொண்டுவரும் பொருட்கள்","supplies_empty":"உங்கள் SOS கிடைத்ததும் மீட்புக் குழு அனுப்ப வேண்டியவற்றைத் திட்டமிடும்.","supplies_pending":"திட்டமிடப்பட்டது. ஒருங்கிணைப்பாளரின் ஒப்புதலுக்காகக் காத்திருக்கிறது.","supplies_total":"{1} / {2} கி.கி","fewer":"குறைவு","more":"அதிகம்"}};
+const WEB = { // web-only strings; other languages fall back to English
+  en: { demo_place: 'Demo: flood near Beaufort, Sabah', my_place: 'My real location' },
+  ms: { demo_place: 'Demo: banjir dekat Beaufort, Sabah', my_place: 'Lokasi sebenar saya' },
+};
+const DEMO_GEO = { lat: 5.3301, lon: 115.7226 }; // a flooded kampung on the Padas river, inside the Beaufort hub's range
+const LANGS = { en: 'English', ms: 'Bahasa Melayu', zh: '中文', ta: 'தமிழ்' };
+const NEEDS = ['water', 'food', 'medicine', 'baby_supplies', 'shelter', 'rescue', 'other'];
+const GROUPS = ['children', 'elderly', 'disabled', 'pregnant'];
+const E164 = /^\+[1-9][0-9]{6,14}$/;
+const HOLD_MS = 2000, POLL_MS = 5000, CAP_KG = 2;
+const q = new URLSearchParams(location.search);
+const LOCAL = location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname);
+const API = (q.get('api') || (LOCAL ? 'http://localhost:8080/v1' : new URL('../v1', location.href).href)).replace(/\/$/, '');
+
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
+};
+const browserLang = (navigator.language || 'en').slice(0, 2);
+const S = {
+  lang: store.get('ark-sos-lang') || (LANGS[browserLang] ? browserLang : 'en'),
+  tab: 0,
+  d: { people: 1, vul: { children: 0, elderly: 0, disabled: 0, pregnant: 0 }, needs: new Set(), medicines: '', notes: '', phone: '' },
+  where: 'demo', sosId: store.get('ark-sos-id'), sos: null, geo: null,
+  progress: null, failure: null, dirty: false,
+};
+
+function t(key, ...args) {
+  const s = STRINGS[S.lang]?.[key] ?? WEB[S.lang]?.[key] ?? STRINGS.en[key] ?? WEB.en[key] ?? key;
+  return s.replace(/\{(\d)\}/g, (_, i) => args[i - 1]);
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const kg = (v) => v.toFixed(2).replace(/0$/, '');
+const phoneValid = () => !S.d.phone.trim() || E164.test(S.d.phone.trim());
+const finished = () => ['delivered', 'closed'].includes(S.sos?.status);
+
+const ICON = {
+  sos: 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z',
+  people: 'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',
+  needs: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
+  supplies: 'M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0020 4H5.21l-.94-2H1zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',
+  check: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
+};
+const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+
+// --- the report, exactly as SosViewModel.report() builds it (the API rejects nulls and extra fields) ---
+function report(geo) {
+  const d = S.d;
+  const r = { channel: 'app', location: geo, language: S.lang, peopleCount: d.people };
+  const notes = d.notes.trim();
+  if (notes) r.rawMessage = notes.slice(0, 4000);
+  if (d.needs.size) r.needs = NEEDS.filter((n) => d.needs.has(n));
+  const meds = d.medicines.split(/[,\n;，、]/).map((m) => m.trim().slice(0, 100)).filter(Boolean).slice(0, 20);
+  if (meds.length) r.medicines = meds;
+  if (d.phone.trim() && phoneValid()) r.contactPhone = d.phone.trim(); // an invalid phone never blocks the SOS
+  if (GROUPS.some((g) => d.vul[g] > 0)) r.vulnerable = { ...d.vul };
+  return r;
+}
+
+async function call(method, path, body) {
+  const res = await fetch(API + path, {
+    method, headers: body ? { 'content-type': 'application/json' } : undefined, body: body && JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`${method} ${path}: ${res.status}`);
+  return res.json();
+}
+
+function locate() {
+  if (S.where === 'demo') return Promise.resolve(DEMO_GEO);
+  return new Promise((ok, fail) => {
+    if (!navigator.geolocation) return fail('location_off');
+    navigator.geolocation.getCurrentPosition(
+      (p) => ok({ lat: +p.coords.latitude.toFixed(6), lon: +p.coords.longitude.toFixed(6) }),
+      (e) => fail(e.code === 1 ? 'location_denied' : 'location_off'),
+      { enableHighAccuracy: true, timeout: 15000 },
+    );
+  });
+}
+
+async function sendSos() {
+  if (S.progress || S.sosId) return;
+  S.progress = 'finding_location'; S.failure = null; render();
+  let geo;
+  try { geo = await locate(); } catch (key) { S.progress = null; S.failure = key; return render(); }
+  S.geo = geo; S.progress = 'sending'; render();
+  try {
+    const sos = await call('POST', '/sos', report(geo));
+    Object.assign(S, { sos, sosId: sos.id, progress: null, dirty: false });
+    store.set('ark-sos-id', sos.id);
+    follow();
+  } catch (e) {
+    console.warn(e);
+    S.progress = null; S.failure = 'send_failed';
+  }
+  render();
+}
+
+async function sendDetails() {
+  const geo = S.geo || S.sos?.report?.location;
+  if (!S.sosId || !geo || !phoneValid() || S.progress) return;
+  S.progress = 'sending'; S.failure = null; render();
+  try {
+    S.sos = await call('PUT', `/sos/${encodeURIComponent(S.sosId)}/report`, report(geo));
+    S.dirty = false;
+  } catch (e) { console.warn(e); S.failure = 'send_failed'; }
+  S.progress = null; render();
+}
+
+let pollTimer = 0;
+async function follow() {
+  clearTimeout(pollTimer);
+  if (!S.sosId) return;
+  try {
+    S.sos = await call('GET', `/sos/${encodeURIComponent(S.sosId)}`);
+    render();
+  } catch (e) {
+    // A stored id the server no longer knows (e.g. the demo host was rebuilt): start over. Otherwise retry.
+    if (String(e).endsWith('404')) return finish();
+  }
+  if (!finished()) pollTimer = setTimeout(follow, POLL_MS);
+}
+
+function finish() {
+  clearTimeout(pollTimer);
+  store.set('ark-sos-id', null);
+  Object.assign(S, { sosId: null, sos: null, geo: null, progress: null, failure: null });
+  render();
+}
+
+// --- the hold button: fires after HOLD_MS held; letting go runs the ring back, and a new press resumes from there ---
+const RING = 2 * Math.PI * 46;
+let holdFrom = null, raf = 0, holdP = 0;
+function setHold(p) {
+  holdP = p;
+  const btn = document.getElementById('hold');
+  if (!btn) return;
+  btn.querySelector('.fill').style.strokeDashoffset = RING * (1 - p);
+  btn.classList.toggle('holding', p > 0);
+}
+function holdDown(e) {
+  const btn = document.getElementById('hold');
+  if (!btn || btn.disabled || holdFrom != null) return;
+  if (e.pointerId != null) btn.setPointerCapture(e.pointerId);
+  cancelAnimationFrame(raf);
+  holdFrom = performance.now() - holdP * HOLD_MS;
+  const tick = () => {
+    const p = Math.min(1, (performance.now() - holdFrom) / HOLD_MS);
+    setHold(p);
+    if (p < 1) { raf = requestAnimationFrame(tick); return; }
+    holdFrom = null; setHold(0);
+    navigator.vibrate?.(60);
+    sendSos();
+  };
+  raf = requestAnimationFrame(tick);
+}
+function holdUp() {
+  if (holdFrom == null) return;
+  holdFrom = null;
+  cancelAnimationFrame(raf);
+  const from = holdP, t0 = performance.now();
+  const back = () => {
+    const k = Math.min(1, (performance.now() - t0) / 250);
+    setHold(from * (1 - k));
+    if (k < 1) raf = requestAnimationFrame(back);
+  };
+  raf = requestAnimationFrame(back);
+}
+
+// --- views ---
+function sosButtonView() {
+  const msg = S.progress || S.failure || 'hold_to_send';
+  return `
+    <p class="center">${esc(t('sos_hint'))}</p>
+    <div class="where" role="group">
+      ${['demo', 'gps'].map((w) => `<button class="seg" data-where="${w}" aria-pressed="${S.where === w}">${esc(t(w === 'demo' ? 'demo_place' : 'my_place'))}</button>`).join('')}
+    </div>
+    <div class="grow"></div>
+    <button class="hold" id="hold" aria-label="${esc(t('hold_to_send'))}" ${S.progress ? 'disabled' : ''}>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#d32f2f" stroke-opacity=".12" stroke-width="6"/>
+        <circle class="fill" cx="50" cy="50" r="46" fill="none" stroke="#d32f2f" stroke-opacity=".5" stroke-width="6"
+          stroke-dasharray="${RING}" stroke-dashoffset="${RING}"/>
+      </svg>
+      <span class="disc"><span class="label">SOS</span><span class="keep">${esc(t('keep_holding'))}</span></span>
+    </button>
+    <div class="grow"></div>
+    <p class="center msg ${S.failure ? 'err' : ''}" role="status">${esc(t(msg))}</p>`;
+}
+
+function statusView() {
+  const status = S.sos?.status, delivery = S.sos?.delivery, eta = delivery?.etaMinutes;
+  const steps = [
+    [true, t('step_sent'), t('step_sent_detail')],
+    [!!status && status !== 'new', t('step_arranged'), t('step_arranged_detail')],
+    [!!delivery, delivery ? t('step_drone_named', delivery.droneId) : t('step_drone'),
+      eta == null ? t('step_drone_wait') : t('step_drone_eta', Math.round(eta))],
+    [finished(), t('step_delivered'), t('step_delivered_detail')],
+  ];
+  const current = steps.map((s) => s[0]).lastIndexOf(true); // only the latest step reached shows its detail
+  return `
+    <h2>${esc(t(finished() ? 'help_arrived' : 'help_coming'))}</h2>
+    <ol class="steps" role="status">${steps.map(([done, title, detail], i) => `
+      <li class="${done ? 'done' : ''}">${svg(ICON.check)}<span><b>${esc(title)}</b>${i === current ? `<small>${esc(detail)}</small>` : ''}</span></li>`).join('')}
+    </ol>
+    <div class="grow"></div>
+    ${finished() ? `<button class="primary" data-act="done">${esc(t('done'))}</button>` : ''}
+    <p class="ref">${esc(t('reference', S.sosId))}</p>`;
+}
+
+function detailsFooter() {
+  if (!S.sosId) return `<p class="note center">${esc(t('details_with_sos'))}</p>`;
+  const can = S.dirty && phoneValid() && !S.progress;
+  return `<button class="primary" data-act="details" ${can ? '' : 'disabled'}>${esc(t(S.dirty ? 'send_details' : 'details_sent'))}</button>
+    ${S.failure === 'send_failed' ? `<p class="hint center">${esc(t('send_failed'))}</p>` : ''}`;
+}
+
+function stepper(key, value, min, max, label) {
+  return `<div class="row"><span>${esc(label)}</span><span class="stepper">
+    <button data-step="${key}" data-by="-1" aria-label="${esc(t('fewer'))} ${esc(label)}" ${value <= min ? 'disabled' : ''}>−</button>
+    <output aria-live="polite">${value}</output>
+    <button data-step="${key}" data-by="1" aria-label="${esc(t('more'))} ${esc(label)}" ${value >= max ? 'disabled' : ''}>+</button></span></div>`;
+}
+
+function peopleView() {
+  const d = S.d;
+  return `<h2>${esc(t('people_title'))}</h2>
+    ${stepper('people', d.people, 1, 99, t('people_total'))}
+    ${GROUPS.map((g) => stepper(g, d.vul[g], 0, d.people, t(g))).join('')}
+    <label class="field">${esc(t('phone_label'))}
+      <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+60123456789" value="${esc(d.phone)}"></label>
+    <p class="hint" id="phone-hint" ${phoneValid() ? 'hidden' : ''}>${esc(t('phone_invalid'))}</p>
+    <div class="grow"></div>${detailsFooter()}`;
+}
+
+function needsView() {
+  const d = S.d;
+  return `<h2>${esc(t('needs_title'))}</h2>
+    <div class="chips">${NEEDS.map((n) => `<button class="chip" data-need="${n}" aria-pressed="${d.needs.has(n)}">${esc(t('need_' + n))}</button>`).join('')}</div>
+    <label class="field">${esc(t('medicines_label'))}
+      <input id="medicines" placeholder="${esc(t('medicines_hint'))}" value="${esc(d.medicines)}"></label>
+    <label class="field">${esc(t('notes_label'))}
+      <textarea id="notes" placeholder="${esc(t('notes_hint'))}">${esc(d.notes)}</textarea></label>
+    <div class="grow"></div>${detailsFooter()}`;
+}
+
+function suppliesView() {
+  const delivery = S.sos?.delivery, kit = delivery?.payload || [];
+  const total = delivery?.payloadKg ?? kit.reduce((s, l) => s + l.weightKg, 0);
+  const waiting = ['pending_approval', 'approved'].includes(delivery?.missionStatus);
+  return `<h2>${esc(t('supplies_title'))}</h2>
+    ${kit.length ? '' : `<p>${esc(t('supplies_empty'))}</p>`}
+    ${waiting ? `<p class="note">${esc(t('supplies_pending'))}</p>` : ''}
+    <ul class="kit">${kit.map((l) => `<li><span class="qty">${esc(l.qty)}</span><span class="name">${esc(l.item)}</span><span>${kg(l.weightKg)} kg</span></li>`).join('')}</ul>
+    <div class="grow"></div>
+    ${kit.length ? `<div class="gauge"><div style="width:${Math.min(100, (total / CAP_KG) * 100)}%"></div></div>
+      <p style="text-align:right;margin:6px 0 0">${esc(t('supplies_total', kg(total), kg(CAP_KG)))}</p>` : ''}`;
+}
+
+const TABS = [['tab_sos', ICON.sos], ['tab_people', ICON.people], ['tab_needs', ICON.needs], ['tab_supplies', ICON.supplies]];
+function render() {
+  document.documentElement.lang = S.lang;
+  document.getElementById('tabs').innerHTML = TABS.map(([key, icon], i) =>
+    `<button role="tab" data-tab="${i}" aria-selected="${S.tab === i}">${svg(icon)}<span>${esc(t(key))}</span></button>`).join('');
+  const views = [() => (S.sosId ? statusView() : sosButtonView()), peopleView, needsView, suppliesView];
+  document.getElementById('body').innerHTML = views[S.tab]();
+  if (holdP) setHold(holdP);
+}
+
+// --- events (delegated, so re-rendering never loses a listener) ---
+const lang = document.getElementById('lang');
+lang.innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+lang.value = S.lang;
+lang.setAttribute('aria-label', t('language'));
+lang.addEventListener('change', () => { S.lang = lang.value; store.set('ark-sos-lang', S.lang); lang.setAttribute('aria-label', t('language')); render(); });
+
+const body = document.getElementById('body');
+body.addEventListener('pointerdown', (e) => { if (e.target.closest('#hold')) holdDown(e); });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) body.addEventListener(ev, holdUp);
+body.addEventListener('contextmenu', (e) => { if (e.target.closest('#hold')) e.preventDefault(); });
+body.addEventListener('keydown', (e) => {
+  if (e.target.id === 'hold' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); if (!e.repeat) holdDown(e); }
+});
+body.addEventListener('keyup', (e) => { if (e.target.id === 'hold' && (e.key === ' ' || e.key === 'Enter')) holdUp(); });
+
+body.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = S.d;
+  if (b.dataset.where) { S.where = b.dataset.where; S.failure = null; }
+  else if (b.dataset.act === 'done') return finish();
+  else if (b.dataset.act === 'details') return sendDetails();
+  else if (b.dataset.need) { const n = b.dataset.need; d.needs.has(n) ? d.needs.delete(n) : d.needs.add(n); S.dirty = true; }
+  else if (b.dataset.step) {
+    const k = b.dataset.step, by = +b.dataset.by;
+    if (k === 'people') d.people = Math.max(1, Math.min(99, d.people + by));
+    else d.vul[k] = Math.max(0, d.vul[k] + by);
+    for (const g of GROUPS) d.vul[g] = Math.min(d.vul[g], d.people); // nobody is more vulnerable than the head count
+    S.dirty = true;
+  } else return;
+  render();
+  document.querySelector(`[data-step="${b.dataset.step}"][data-by="${b.dataset.by}"], [data-need="${b.dataset.need}"], [data-where="${b.dataset.where}"]`)?.focus();
+});
+
+// Text fields update state without re-rendering, so typing keeps focus.
+body.addEventListener('input', (e) => {
+  const id = e.target.id;
+  if (!['phone', 'medicines', 'notes'].includes(id)) return;
+  S.d[id] = e.target.value; S.dirty = true;
+  if (id === 'phone') document.getElementById('phone-hint').hidden = phoneValid();
+  const btn = body.querySelector('[data-act="details"]');
+  if (btn) { btn.disabled = !phoneValid() || !!S.progress; btn.textContent = t('send_details'); }
+});
+
+document.getElementById('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tab]');
+  if (b) { S.tab = +b.dataset.tab; render(); }
+});
+
+render();
+follow(); // reopening the page goes back to the SOS in progress
+</script>
+</body>
+</html>
