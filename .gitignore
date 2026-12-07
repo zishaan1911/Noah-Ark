@@ -35,6 +35,7 @@ ml/*/out/
 
 # Mosquitto operator password for the cloud demo (infra/cloud/README.md)
 infra/cloud/passwd
+infra/cloud/site/
 
 # Terraform / OpenTofu (infra/cloud/oci): local state and secrets
 .terraform/

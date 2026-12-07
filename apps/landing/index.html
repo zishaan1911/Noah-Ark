@@ -412,9 +412,10 @@ footer a { text-decoration: underline; text-underline-offset: 3px; }
 (() => {
   // ---- links: one place to fill them in. Empty -> disabled "Coming soon" (or data-fallback)
   // shortcut: placeholders until the Ark SOS APK is released
-  // On GitHub Pages Ark Command is deployed next to this page (pages.yml); locally it runs on :5173.
+  // Deployed (AWS host or GitHub Pages) Ark Command sits next to this page at command/; locally it runs on :5173.
+  const local = location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname);
   const LINKS = {
-    ARK_COMMAND_URL: location.hostname.endsWith('github.io') ? 'command/' : 'http://localhost:5173/',
+    ARK_COMMAND_URL: local ? 'http://localhost:5173/' : 'command/',
     ARK_SOS_APK_URL: '',
   };
   document.querySelectorAll('[data-link]').forEach(a => {

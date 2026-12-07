@@ -1,5 +1,5 @@
-# One EC2 host for the whole Noah's Ark demo stack: broker, SITL, fleet, health, SOS API and gateway.
-# The web frontends stay on GitHub Pages and point at this host. Bedrock credentials come from the instance
+# One EC2 host for the whole Noah's Ark demo stack: broker, SITL, fleet, health, SOS API, gateway and the web
+# frontends (landing + Ark Command), all behind Caddy. Bedrock credentials come from the instance
 # role, so no AWS keys go into .env.
 
 terraform {

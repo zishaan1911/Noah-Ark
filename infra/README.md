@@ -1,9 +1,9 @@
 # Infrastructure
 
-The demo deploy paths run the same stack on one VM, with the web frontends on GitHub Pages:
+The demo deploy paths run the same stack on one VM:
 
-- `aws/`: Terraform/OpenTofu for an EC2 instance, Elastic IP and a Bedrock instance role. This is the AWS path; the
-  frontends stay on GitHub Pages.
+- `aws/`: Terraform/OpenTofu for an EC2 instance, Elastic IP and a Bedrock instance role. This is the AWS path: the
+  backend and the web frontends all run on that host.
 - `cloud/`: Docker Compose overrides for the demo VM (Caddy HTTPS in front of the broker and the SOS API) and
   Terraform/OpenTofu for an Oracle Cloud Always Free VM (`cloud/oci/main.tf`, `cloud-init.yaml`).
 - `local/`: the Mosquitto config the local `compose.yaml` uses.

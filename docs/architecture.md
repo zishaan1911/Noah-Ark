@@ -35,7 +35,7 @@ hand.
 | Shape | What runs | Where |
 |---|---|---|
 | Local demo | `compose.yaml` + Vite dev server | one laptop |
-| AWS demo | the same stack on one EC2 host; web pages on GitHub Pages | `infra/aws/` |
+| AWS demo | the same stack and the web pages on one EC2 host | `infra/aws/` |
 | Oracle demo | the same stack on one free VM; web pages on GitHub Pages | `infra/cloud/` |
 | AWS native target (planned) | API Gateway, Step Functions, Lambdas, IoT Core, Bedrock, data stores | `infra/` CDK, not built yet |
 

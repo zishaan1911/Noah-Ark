@@ -35,7 +35,7 @@ Try it:
 4. **Defence** page (`#/defence`): plan a resupply around the threat zones and authorise it with a second operator.
 
 ## Deploy
-- **AWS**: one EC2 host for the backend, Bedrock via the instance role, web frontends on GitHub Pages:
+- **AWS** (OpenTofu): one EC2 host for the backend and the web frontends, Bedrock via the instance role:
   [`infra/aws/`](infra/aws/README.md).
 - **Oracle Cloud free VM**: the same stack behind Caddy: [`infra/cloud/`](infra/cloud/README.md).
 

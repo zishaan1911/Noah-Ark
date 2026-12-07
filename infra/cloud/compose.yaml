@@ -23,6 +23,7 @@ services:
       ARK_DOMAIN: ${ARK_DOMAIN:?set ARK_DOMAIN in .env}
     volumes:
       - ./infra/cloud/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./infra/cloud/site:/srv/site:ro
       - caddy-data:/data
     depends_on: [broker, sos-api]
     restart: unless-stopped

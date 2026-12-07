@@ -34,6 +34,8 @@ OPERATOR_PASSWORD="$OPERATOR_PASSWORD" docker run --rm -e OPERATOR_PASSWORD \
 docker run --rm -v .:/repo -w /repo/ml/predictive-maintenance python:3.12-slim \
   sh -c 'pip install -q -r requirements.txt && python generate.py --days 14 --seed 7 && python train.py'
 
+sh infra/cloud/build-site.sh "$DOMAIN"
+
 docker build -t noah-ark-sitl simulation
 docker compose -f compose.yaml -f infra/cloud/compose.yaml up -d --build
 echo "NOAH ARK READY"

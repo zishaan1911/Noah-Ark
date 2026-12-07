@@ -1,13 +1,14 @@
 # AWS demo host (Terraform / OpenTofu)
 
-One EC2 instance runs the whole backend stack from the root `compose.yaml`; the web frontends stay on GitHub Pages.
+One EC2 instance runs the whole demo on AWS: the backend stack from the root `compose.yaml` plus the web frontends
+(landing page at `/`, Ark Command at `/command/`), all behind one Caddy HTTPS endpoint.
 Bedrock is called with the instance role, so no AWS keys are written to `.env`.
 
 ```
-GitHub Pages (landing + Ark Command) ──wss://<domain>/mqtt──┐
-Ark SOS (Android) ─────────────────────https://<domain>/v1──┤
-                                                             v
-EC2: Caddy (HTTPS) -> Mosquitto, sos-api, sim, fleet, health, gateway
+Browser ───https://<domain>/  (landing, /command/)  + wss://<domain>/mqtt──┐
+Ark SOS (Android) ─────────────────────────────────https://<domain>/v1────┤
+                                                                           v
+EC2: Caddy (HTTPS) -> static site, Mosquitto, sos-api, sim, fleet, health, gateway
         └── IAM instance role -> Bedrock (triage, kit, rationale)
 ```
 
@@ -18,11 +19,12 @@ EC2: Caddy (HTTPS) -> Mosquitto, sos-api, sim, fleet, health, gateway
 | VPC, public subnet, IGW, route table | isolated network, no default-VPC dependency |
 | Security group | 22 from your CIDR, 80 and 443 from anywhere |
 | EC2 `t3.medium`, Ubuntu 24.04, 30 GB gp3 | runs the compose stack |
-| Elastic IP | stable address for DNS and the Pages `MQTT_URL` |
+| Elastic IP | stable address for DNS and the HTTPS certificate |
 | IAM role + instance profile | `bedrock:InvokeModel`, `bedrock:Converse`, streaming variants |
 | Key pair | SSH from your public key |
 
-No S3 or CloudFront: the frontend is on GitHub Pages by design.
+No S3 or CloudFront: Caddy serves the built frontends from the same host, so the dashboard and broker share one
+origin and certificate.
 
 ## Apply
 
@@ -33,17 +35,12 @@ tofu init
 tofu apply
 ```
 
-First boot installs Docker, clones the repo, creates the broker password, trains the health model, builds the SITL
-image and starts the stack. Follow it with `tofu output setup_log` and wait for `NOAH ARK READY` (10–20 minutes; the
+First boot installs Docker, clones the repo (`repo_branch`, default `main`: push your changes there first), creates the
+broker password, trains the health model, builds the frontends (`infra/cloud/build-site.sh`), builds the SITL image
+and starts the stack. Follow it with `tofu output setup_log` and wait for `NOAH ARK READY` (10–20 minutes; the
 SITL image downloads on x86, the model training is the rest).
 
-Then point the Pages dashboard at the host:
-
-```bash
-gh variable set MQTT_URL --body "$(tofu output -raw mqtt_url)"
-```
-
-and build the phone app against the API:
+Then open `tofu output -raw site_url` and build the phone app against the API:
 
 ```bash
 cd apps/sos-mobile
@@ -53,7 +50,7 @@ cd apps/sos-mobile
 Open Ark Command once with the operator key:
 
 ```
-https://zishaan1911.github.io/Noah-Ark/command/?key=<operator_password>#/fleet
+https://<domain>/command/?key=<operator_password>#/fleet
 ```
 
 ## Domain
@@ -67,7 +64,8 @@ https://zishaan1911.github.io/Noah-Ark/command/?key=<operator_password>#/fleet
 
 ```bash
 # new code on main
-ssh ubuntu@<ip> 'cd Noah-Ark && git pull && docker compose -f compose.yaml -f infra/cloud/compose.yaml up -d --build'
+ssh ubuntu@<ip> 'cd Noah-Ark && sudo git pull && sudo sh infra/cloud/build-site.sh <domain> \
+  && sudo docker compose -f compose.yaml -f infra/cloud/compose.yaml up -d --build'
 
 # tear everything down (the Elastic IP and instance are released)
 tofu destroy
@@ -92,7 +90,7 @@ This module is the lift-and-shift step. When the serverless stack is built, the 
 | `telemetry-ingest`, `maintenance-assistant`, `report-writer` | Lambda + Bedrock KB | not implemented yet |
 | SITL, gateway, fleet, health | ECS Fargate | already containerised; VPC task networking |
 | Health model | Lambda container (or SageMaker) | package `model.joblib` |
-| GitHub Pages | unchanged | stays outside AWS by design |
+| Caddy static site | S3 + CloudFront (or Amplify Hosting) | `build-site.sh` output, synced to a bucket |
 
 ## Limits
 

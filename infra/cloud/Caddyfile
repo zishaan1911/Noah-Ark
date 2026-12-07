@@ -8,5 +8,9 @@
 	handle /v1/* {
 		reverse_proxy sos-api:8080
 	}
-	respond 404
+	# Landing at /, Ark Command at /command/ (built by infra/cloud/build-site.sh; 404 until then)
+	handle {
+		root * /srv/site
+		file_server
+	}
 }
