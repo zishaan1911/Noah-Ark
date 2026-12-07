@@ -184,8 +184,9 @@ resource "aws_instance" "ark" {
   depends_on = [aws_route_table_association.ark]
 
   metadata_options {
-    http_endpoint = "enabled"
-    http_tokens   = "required" # IMDSv2; boto3 in the containers uses it for the instance role
+    http_endpoint               = "enabled"
+    http_tokens                 = "required" # IMDSv2; boto3 in the containers uses it for the instance role
+    http_put_response_hop_limit = 2          # the Docker bridge adds a hop; at 1 containers get no role credentials
   }
 
   root_block_device {
